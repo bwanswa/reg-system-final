@@ -1,0 +1,181 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  MdOutlineAgriculture, MdLogout, MdPeople, MdAttachMoney, 
+  MdClose, MdInfoOutline, MdSearch 
+} from "react-icons/md";
+
+const Dashboard = () => {
+  const [view, setView] = useState('active'); // 'active' or 'sold'
+  const [selectedCow, setSelectedCow] = useState(null);
+  const navigate = useNavigate();
+
+  // Full Data for Active Herd
+  const activeHerd = [
+    { 
+      sNo: "001", name: "Bessie", farmLocation: "Section A-1", category: "Ayrshire", 
+      isMilkingCow: "Yes", isMilkingCalve: "No", calvingDOB: "2025-12-01",
+      milkQty: "18L", isPregnant: "Yes", doc: "2025-11-15", edd: "2026-08-25", 
+      procurementDate: "2024-02-10", procurementMarket: "Central Livestock", 
+      procuredAmount: "1,800,000 UGX", dob: "2020-05-20", mother: "M-09", 
+      father: "F-Boss", currentAge: "5.7 Years", birthCount: 3, 
+      sicknessHistory: "Mastitis (Recovered)", treatment: "Penicillin Course", status: "Active" 
+    }
+  ];
+
+  // Full Data for Sold Cows
+  const soldCows = [
+    { 
+      sNo: "S-099", name: "Daisy", farmLocation: "Ex-Barn A", category: "Friesian", 
+      sellDate: "2026-01-20", sellAmount: "3,500,000 UGX", market: "Mbarara Market", 
+      reason: "High Market Demand", milkQty: "22L", pregnant: "No", 
+      currentAge: "4.2 Years", birthCount: 2, sicknessHistory: "None", status: "Sold" 
+    }
+  ];
+
+  const currentData = view === 'active' ? activeHerd : soldCows;
+
+  return (
+    <div className="flex h-screen bg-[#022c22] text-white font-sans overflow-hidden">
+      {/* Sidebar */}
+      <aside className="w-64 bg-black/30 backdrop-blur-xl border-r border-white/10 flex flex-col p-6">
+        <div className="flex items-center gap-3 mb-10 px-2">
+          <div className="bg-green-600 p-2 rounded-xl"><MdOutlineAgriculture size={24} /></div>
+          <span className="font-black text-xl tracking-tighter uppercase italic">Dairy<span className="text-green-400 not-italic">Power</span></span>
+        </div>
+        
+        <nav className="flex-1 space-y-2">
+          <button onClick={() => setView('active')} className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all ${view === 'active' ? 'bg-green-600 shadow-lg' : 'text-gray-400 hover:bg-white/5'}`}>
+            <MdPeople size={22} /> <span className="text-sm font-bold uppercase tracking-widest">Active Herd</span>
+          </button>
+          <button onClick={() => setView('sold')} className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all ${view === 'sold' ? 'bg-green-600 shadow-lg' : 'text-gray-400 hover:bg-white/5'}`}>
+            <MdAttachMoney size={22} /> <span className="text-sm font-bold uppercase tracking-widest">Sold Cows</span>
+          </button>
+        </nav>
+
+        <button onClick={() => navigate('/login')} className="mt-auto flex items-center gap-3 px-4 py-3 text-red-400/70 hover:text-red-400 font-bold uppercase text-[10px] tracking-widest transition-all">
+          <MdLogout size={20} /> Terminate Session
+        </button>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <header className="p-8 flex justify-between items-end">
+          <div>
+            <h1 className="text-4xl font-black uppercase tracking-tighter">{view === 'active' ? 'Herd Registry' : 'Sales Archive'}</h1>
+            <p className="text-green-500 text-[10px] font-black uppercase tracking-[0.4em] mt-1">
+              {view === 'active' ? 'Full Diagnostic Overview' : 'Completed Transactions'}
+            </p>
+          </div>
+          <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl flex items-center gap-3 text-gray-400">
+            <MdSearch size={20} />
+            <input type="text" placeholder="Search..." className="bg-transparent outline-none text-xs font-bold" />
+          </div>
+        </header>
+
+        {/* Dynamic Table */}
+        <div className="flex-1 overflow-auto px-8 pb-8">
+          <div className="bg-black/20 border border-white/10 rounded-[2.5rem] overflow-hidden backdrop-blur-md">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left whitespace-nowrap">
+                <thead className="bg-white/5 text-[10px] uppercase tracking-widest text-gray-400 font-black">
+                  <tr>
+                    <th className="p-5">S/No</th>
+                    <th className="p-5">Name</th>
+                    <th className="p-5">{view === 'active' ? 'Location' : 'Sell Date'}</th>
+                    <th className="p-5">{view === 'active' ? 'Milk Qty' : 'Sell Amount'}</th>
+                    <th className="p-5">{view === 'active' ? 'Status' : 'Market'}</th>
+                    <th className="p-5 sticky right-0 bg-emerald-950">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {currentData.map((cow) => (
+                    <tr key={cow.sNo} className="hover:bg-white/5 transition-all">
+                      <td className="p-5 font-mono text-green-500 text-xs">{cow.sNo}</td>
+                      <td className="p-5 font-black uppercase text-sm">{cow.name}</td>
+                      <td className="p-5 text-gray-400 text-xs font-bold">{view === 'active' ? cow.farmLocation : cow.sellDate}</td>
+                      <td className={`p-5 font-black ${view === 'active' ? 'text-blue-400' : 'text-yellow-400'}`}>
+                        {view === 'active' ? cow.milkQty : cow.sellAmount}
+                      </td>
+                      <td className="p-5 text-xs font-bold uppercase">{view === 'active' ? cow.status : cow.market}</td>
+                      <td className="p-5 text-right sticky right-0 bg-emerald-950/80 backdrop-blur-md">
+                        <button onClick={() => setSelectedCow(cow)} className="bg-white/5 hover:bg-green-600 p-2.5 rounded-xl transition-all">
+                          <MdInfoOutline size={18} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified Detail Modal */}
+        {selectedCow && (
+          <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
+            <div className="w-full max-w-2xl bg-emerald-950 h-full shadow-2xl p-10 overflow-y-auto border-l border-white/10 animate-slide-in">
+              <div className="flex justify-between items-start mb-10">
+                <div>
+                  <h2 className="text-5xl font-black uppercase tracking-tighter">{selectedCow.name}</h2>
+                  <p className="text-green-500 font-bold tracking-[0.3em] uppercase text-xs mt-2">Status: {selectedCow.status}</p>
+                </div>
+                <button onClick={() => setSelectedCow(null)} className="p-3 bg-white/5 hover:bg-red-500/20 hover:text-red-500 rounded-2xl transition-all"><MdClose size={28} /></button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-8">
+                {view === 'sold' ? (
+                  <DataBlock title="Sales Record" items={[
+                    { l: "Sell Date", v: selectedCow.sellDate },
+                    { l: "Sell Amount", v: selectedCow.sellAmount },
+                    { l: "Market", v: selectedCow.market },
+                    { l: "Reason for Sale", v: selectedCow.reason }
+                  ]} color="text-yellow-400" />
+                ) : (
+                  <DataBlock title="Reproduction" items={[
+                    { l: "Pregnant", v: selectedCow.isPregnant },
+                    { l: "Conceiving Date", v: selectedCow.doc },
+                    { l: "Exp. Delivery", v: selectedCow.edd }
+                  ]} color="text-yellow-500" />
+                )}
+
+                <DataBlock title="Performance" items={[
+                  { l: "Last Milk Qty", v: selectedCow.milkQty },
+                  { l: "No. of Births", v: selectedCow.birthCount },
+                  { l: "Current Age", v: selectedCow.currentAge }
+                ]} />
+
+                {view === 'active' && (
+                  <DataBlock title="Procurement" items={[
+                    { l: "Date", v: selectedCow.procurementDate },
+                    { l: "Market", v: selectedCow.procurementMarket },
+                    { l: "Amount", v: selectedCow.procuredAmount }
+                  ]} />
+                )}
+
+                <div className="col-span-2 p-6 bg-white/5 rounded-[2rem] border border-white/10">
+                   <h3 className="text-[10px] font-black uppercase text-red-400 tracking-widest mb-4">Sickness History</h3>
+                   <p className="text-sm font-bold text-gray-300">{selectedCow.sicknessHistory}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+const DataBlock = ({ title, items, color="text-white" }) => (
+  <div className="space-y-4">
+    <h3 className="text-[10px] font-black uppercase text-gray-500 tracking-widest border-b border-white/5 pb-2">{title}</h3>
+    {items.map((i, idx) => (
+      <div key={idx}>
+        <p className="text-[10px] font-bold text-gray-500 uppercase">{i.l}</p>
+        <p className={`text-sm font-bold ${color}`}>{i.v || 'N/A'}</p>
+      </div>
+    ))}
+  </div>
+);
+
+export default Dashboard;

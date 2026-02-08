@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root {
+  background-color: #052e16; /* Deep green */
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: 'Inter', sans-serif;
+}
